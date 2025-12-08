@@ -1,13 +1,13 @@
 from django.shortcuts import render
-from .models import *
-from django.http import HttpResponseRedirect, HttpResponse, JsonResponse, FileResponse
+from .models import PostMascota, TipoMascota, Mascota, Persona, Adopcion
+from django.http import HttpResponseRedirect, HttpResponseNotFound
 from django.urls import reverse
 from datetime import datetime
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth import login,logout, authenticate
 from django.contrib.auth.models import User
 from django.contrib import messages
-from .forms import TipoMascotaForm
+from .forms import PostMascotaForm, TipoMascotaForm
 
 # Create your views here.
 def ingreso(request):
@@ -72,22 +72,6 @@ def crearTipo(request):
         'tipos':tipos,
         'form':form
     })
-
-"""   
-def crearTipo(request):
-    if request.method == 'POST':
-        nombre = request.POST.get('nombre')
-        descripcion = request.POST.get('descripcion')
-        TipoMascota.objects.create(
-            nombre=nombre,
-            descripcion=descripcion
-        )
-        return HttpResponseRedirect(reverse('app1:home'))
-    tipos = TipoMascota.objects.all()
-    return render(request,'crearTipo.html',{
-        'tipos':tipos
-    })
-"""
 
 @login_required(login_url='/')
 def crearMascota(request):
@@ -176,18 +160,37 @@ def cerrarSesion(request):
     logout(request)
     return HttpResponseRedirect(reverse('app1:ingreso'))
 
+# Vista encargada de mostrar la galería de publicaciones de una mascota y permite registrar nuevas publicaciones asociadas a la respectiva mascota.
+@login_required(login_url='/')
+def posts_mascota(request, mascota_id):
 
+    tipos = TipoMascota.objects.all()
 
-"""
-    =========================================================
-    SECCIÓN: CREAR LA FUNCION POSTS_MASCOTA
-    ---------------------------------------------------------
-    TODO: Crear la funcion que permita gestionar los metodos
-    POST y GET. El metodo GET debe devolver el template con
-    las variables de contexto y el metodo POST debe guardar
-    el nuevo objeto creado. El redireccionamieto luego de
-    gestionar el metodo POST debe ir hacia la misma ruta 
-    posts_mascota, tener en cuenta que se debe enviar el 
-    argumento del id adecuadamente.
-    =========================================================
-"""
+    try:
+        mascota = Mascota.objects.get(id=mascota_id)
+    except Mascota.DoesNotExist:
+        return HttpResponseNotFound("Mascota no encontrada")
+
+    # Se recuperan las publicaciones registradas para la mascota, ordenadas por fecha descendente.
+    posts = PostMascota.objects.filter(mascota=mascota).order_by('-fecha')
+
+    if request.method == 'POST':
+
+        # Se pasa mascota_id como initial al formulario para la validación del titulo.
+        form = PostMascotaForm(request.POST, request.FILES, initial={'mascota_id': mascota.id})
+
+        if form.is_valid():
+            nuevo_post = form.save(commit=False)
+            nuevo_post.mascota = mascota
+            nuevo_post.save()
+
+            return HttpResponseRedirect(reverse('app1:posts_mascota', args=[mascota.id]))
+    else:
+        form = PostMascotaForm(initial={'mascota_id': mascota.id})
+
+    return render(request, 'posts_mascota.html', {
+        "tipos": tipos,
+        'mascota': mascota,
+        'form': form,
+        'posts': posts
+    })

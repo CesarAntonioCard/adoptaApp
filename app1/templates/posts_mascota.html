@@ -3,79 +3,95 @@
 {% block content %}
 <div class="container mt-4">
 
-    <!-- =========================================================
-         SECCIÓN: TÍTULO Y DATOS PRINCIPALES DE LA MASCOTA
-         ---------------------------------------------------------
-         TODO: Mostrar aquí el nombre de la mascota usando
-               la variable de contexto 'mascota'.
-         ========================================================= -->
-    <h2>Galería de <!-- COMPLETAR: nombre de la mascota --></h2>
-
+    <h2>Galería de {{ mascota.nombre }}</h2>
     <hr>
-
-    <!-- =========================================================
-         SECCIÓN: LISTA / GALERÍA DE POSTS DE LA MASCOTA
-         ---------------------------------------------------------
-         CONTEXTO:
-         - La vista envía una variable 'posts' con la lista de
-           publicaciones (PostMascota) asociadas a esta mascota.
-
-         OBJETIVO:
-         - Recorrer 'posts' con un bucle for y mostrar cada post
-           en una tarjeta (card) o bloque simple.
-         
-         Dentro del for, mostrar:
-              - Título del post
-              - Fecha del post
-              - Descripción del post
-              - Imagen del post (campo foto)
-
-         REVISAR VISTA DE DETALLE DE MASCOTA COMO REFERENCIA
-         ========================================================= -->
-
     <div class="row">
 
+        {% if posts %}
+            {% for post in posts %}
+                <div class="col-md-4 mb-3">
+                    <div class="card h-100">
+
+                        {% if post.foto %}
+                        <img src="{{ post.foto.url }}" class="card-img-top" alt="Foto del post">
+                        {% endif %}
+
+                        <div class="card-body">
+                            <h5 class="card-title">{{ post.titulo }}</h5>
+                            <p class="card-text">
+                                <strong>Fecha:</strong> {{ post.fecha }} <br>
+                                {{ post.descripcion }}
+                            </p>
+                        </div>
+
+                    </div>
+                </div>
+            {% endfor %}
+        {% else %}
+            <p class="text-muted">Aún no hay publicaciones registradas para esta mascota.</p>
+        {% endif %}
+
     </div>
-
-
-    <!-- =========================================================
-         SECCIÓN: FORMULARIO PARA CREAR NUEVOS POSTS
-         ---------------------------------------------------------
-         CONTEXTO:
-         - La vista, en la siguiente pregunta del examen, enviará
-           un formulario 'form' basado en PostMascotaForm.
-
-         OBJETIVO:
-         - Mostrar el formulario dentro de la plantilla usando
-           sintaxis de Django.
-         ========================================================= -->
 
     <hr class="mt-4 mb-3">
 
     <h3>Registrar nuevo momento / publicación</h3>
-    <!-- EJEMPLO COMENTADO (para que el alumno lo tome de guía):
 
     <form method="POST" enctype="multipart/form-data">
         {% csrf_token %}
 
+          {% if form.non_field_errors %}
+               <div class="alert alert-danger">
+                    {{ form.non_field_errors }}
+               </div>
+          {% endif %}
 
+        <div class="row">
+               <div class="col-md-6 mb-3">
+                    {{ form.titulo.label_tag }}
+                    {{ form.titulo }}
 
+                    {% if form.titulo.errors %}
+                    <div class="alert alert-danger py-1 mt-1">
+                         {{ form.titulo.errors }}
+                    </div>
+                    {% endif %}
+               </div>
 
+               <div class="col-md-6 mb-3">
+                    {{ form.fecha.label_tag }}
+                    {{ form.fecha }}
+
+                    {% if form.fecha.errors %}
+                    <div class="alert alert-danger py-1 mt-1">
+                         {{ form.fecha.errors }}
+                    </div>
+                    {% endif %}
+               </div>
+
+               <div class="col-12 mb-3">
+                    {{ form.descripcion.label_tag }}
+                    {{ form.descripcion }}
+
+                    {% if form.descripcion.errors %}
+                    <div class="alert alert-danger py-1 mt-1">
+                         {{ form.descripcion.errors }}
+                    </div>
+                    {% endif %}
+               </div>
+
+               <div class="col-12 mb-3">
+                    {{ form.foto.label_tag }}
+                    {{ form.foto }}
+               </div>
+        </div>
 
         <button type="submit" class="btn btn-primary mt-2">Guardar publicación</button>
     </form>
 
-    -->
+    <hr>
 
-    <!-- =========================================================
-         SECCIÓN: BOTÓN PARA VOLVER
-         ---------------------------------------------------------
-         TODO: Opcionalmente, los alumnos pueden agregar un enlace
-               para regresar a la ruta home de la app1
-         ========================================================= -->
-
-    <a href="#" class="btn btn-secondary">Volver a inicio</a>
-
+    <a href="{% url 'app1:home' %}" class="btn btn-secondary">Volver a inicio</a>
 
 </div>
 {% endblock %}

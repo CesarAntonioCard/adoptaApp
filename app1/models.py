@@ -32,13 +32,11 @@ class Adopcion(models.Model):
     persona = models.ForeignKey(Persona, on_delete=models.CASCADE)
     fecha_adopcion = models.CharField(max_length=20,null=True,blank=True)
 
+# Este modelo representa una publicación asociada a una mascota.
+class PostMascota(models.Model):
+    mascota = models.ForeignKey(Mascota, on_delete=models.CASCADE)
+    titulo = models.CharField(max_length=250) 
+    descripcion = models.TextField(max_length=512)
+    fecha = models.DateField()  
+    foto = models.ImageField(upload_to='postMascota/')
 
-
-"""
-    =========================================================
-    SECCIÓN: CREAR EL MODELO PostMascota
-    ---------------------------------------------------------
-    TODO: Crear el modelo PostMascota con los campos
-    y relaciones indicados en el examen
-    =========================================================
-"""
